@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KhanNex IT premium editing studio — Official Web App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=Cinzel:wght@700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@700;800;900&family=Rajdhani:wght@600;700&family=Syne:wght@700;800&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #03060c;
+      --surface: rgba(15, 23, 42, 0.90);
+      --border: rgba(148, 163, 184, 0.18);
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(56,189,248,.16), transparent 36%),
+        radial-gradient(circle at 88% 0%, rgba(16,185,129,.12), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(3,6,12,.92);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-in {
+      max-width: 1380px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #090d16; font-weight: 900; font-size: 19px; display: grid; place-items: center;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand h1 span { color: var(--gold); }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #090d16; border: none; padding: 9px 14px; border-radius: 10px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(30,41,59,.85); color: var(--text);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); }
+    .workspace {
+      max-width: 1380px; margin: 12px auto 460px; padding: 0 12px;
+      display: grid; grid-template-columns: 460px 1fr; gap: 16px; align-items: start;
+    }
+    @media (min-width: 1021px) {
+      .workspace { margin: 16px auto 40px; }
+    }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; margin-bottom: 360px; }
+      .tab-pane, .tab-pane.active { max-height: none !important; overflow-y: visible !important; padding-bottom: 24px; }
+      .stage { padding: 8px 10px 10px; gap: 5px; }
+      .canvas-wrap { max-height: 190px; padding: 4px; }
+      canvas { max-height: 178px; }
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: #020617; padding: 5px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: #1e293b; color: var(--gold); border: 1px solid rgba(250,204,21,.3); }
+    .tab-pane { display: none; flex-direction: column; gap: 11px; max-height: 62vh; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
+    @media (min-width: 1021px) { .tab-pane { max-height: 76vh; } .mobile-spacer { display: none; } }
+    .tab-pane.active { display: flex; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="search"], select {
+      width: 100%; background: #020617; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px;
+    }
+    input[type="file"] {
+      width: 100%; background: #020617; border: 1px dashed rgba(56,189,248,.45);
+      border-radius: 10px; padding: 7px; font-size: 11px; color: var(--muted);
+    }
+    input[type="color"] {
+      width: 100%; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: #020617; padding: 2px; cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .layout-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .arrow-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      max-height: 148px; overflow-y: auto; padding: 6px;
+      background: #020617; border: 1px solid var(--border); border-radius: 10px;
+    }
+    .arr-btn {
+      background: #0b1220; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 4px; font-size: 10px; font-weight: 700; cursor: pointer;
+      text-align: center;
+    }
+    .arr-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #090d16; border-color: #fef08a;
+    }
+    .lay-btn {
+      background: #020617; color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .lay-btn.active {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #fff; border-color: #38bdf8;
+    }
+    .cats { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cat {
+      background: #020617; color: #cbd5e1; border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    }
+    .cat.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      max-height: 290px; overflow-y: auto; padding: 8px;
+      background: #020617; border: 1px solid var(--border); border-radius: 12px;
+    }
+    .tbtn {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; color: #f8fafc; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .tbtn.active { border-color: var(--gold); background: #1e293b; }
+    .sw { height: 24px; border-radius: 6px; }
+    .tbtn .t-title { font-size: 12px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+    .tbtn .t-sub { font-size: 10px; color: #94a3b8; line-height: 1.2; }
+    .stage {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: rgba(3,6,12,.97); border-top: 1px solid rgba(56,189,248,.4);
+      padding: 10px 12px 12px; border-radius: 18px 18px 0 0;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    @media (min-width: 1021px) {
+      .stage { position: sticky; top: 80px; border-radius: 20px; border: 1px solid var(--border); padding: 16px; }
+    }
+    .stage-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .meta-pill { font-size: 11px; background: #020617; border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+    .canvas-wrap { width: 100%; display: flex; justify-content: center; background: #020617; border-radius: 14px; padding: 8px; max-height: 240px; overflow: hidden; }
+    @media (min-width: 1021px) { .canvas-wrap { max-height: none; } }
+    .stage.expanded .canvas-wrap { max-height: 65vh; }
+    canvas { max-height: 222px; width: auto; max-width: 100%; border-radius: 10px; }
+    @media (min-width: 1021px) { canvas { max-height: 640px; } }
+    .stage.expanded canvas { max-height: 62vh; }
+    .hint { font-size: 11px; color: var(--muted); }
+
+    /* Premium Web App Polish */
+    .topbar {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .panel {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(18px);
+    }
+    .btn-primary {
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(250, 204, 21, 0.4); }
+    .btn-ghost { transition: all 0.15s ease; }
+    .brand h1 { font-size: 18px; letter-spacing: 0.2px; }
+    .site-footer {
+      text-align: center;
+      padding: 18px 12px 24px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    @media (max-width: 1020px) {
+      .site-footer { display: none; }
+    }
+  
+    /* Secret Access Gate */
+    #accessGate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 20% 15%, rgba(56,189,248,0.18), transparent 40%),
+                  radial-gradient(circle at 85% 85%, rgba(250,204,21,0.14), transparent 42%),
+                  #03060c;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      backdrop-filter: blur(18px);
+    }
+    .gate-card {
+      width: 100%; max-width: 430px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 22px; padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      text-align: center;
+    }
+    .gate-badge {
+      width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #090d16; font-size: 26px; font-weight: 900;
+      display: grid; place-items: center;
+    }
+    .gate-card h2 { font-size: 20px; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
+    .gate-card p { font-size: 13px; color: #94a3b8; line-height: 1.55; margin-bottom: 16px; }
+    .gate-input {
+      width: 100%; background: #020617; color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px;
+      padding: 12px 14px; font-size: 15px; text-align: center; letter-spacing: 1px;
+      margin-bottom: 12px; outline: none;
+    }
+    .gate-input:focus { border-color: #facc15; }
+    .gate-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .gate-unlock {
+      width: 100%; background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #090d16; border: none; border-radius: 12px; padding: 12px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .gate-wa {
+      display: block; text-decoration: none;
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 700;
+    }
+    .gate-error {
+      min-height: 20px; font-size: 12px; color: #f87171; font-weight: 700; margin-top: 10px;
+    }
+    body.studio-locked .topbar,
+    body.studio-locked .workspace,
+    body.studio-locked .site-footer {
+      filter: blur(12px); pointer-events: none; user-select: none;
+    }
+    .gate-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: rgba(2,6,23,0.85); color: #f8fafc;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .gate-card { position: relative; }
+    .guest-banner {
+      display: none;
+      max-width: 1380px; margin: 10px auto 0; padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fef08a; font-size: 12px; font-weight: 700;
+      align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    body.guest-preview .guest-banner { display: flex; }
+    .guest-banner-btn {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #090d16; border: none; border-radius: 9px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    body.guest-preview .canvas-wrap,
+    body.guest-preview canvas,
+    body.guest-preview img {
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .capture-shield {
+      position: fixed; inset: 0; z-index: 9990;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(2, 6, 23, 0.96);
+      backdrop-filter: blur(22px);
+      padding: 20px; text-align: center;
+    }
+    .capture-shield.active { display: flex; }
+    .capture-shield-box {
+      max-width: 420px; padding: 24px; border-radius: 20px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+    }
+    .capture-shield-box h3 { color: #fca5a5; font-size: 19px; margin-bottom: 8px; }
+    .capture-shield-box p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
+    @media print {
+      body.guest-preview * { display: none !important; }
+      body.guest-preview::after {
+        content: "সিক্রেট কোড ছাড়া প্রিন্ট বা স্ক্রিনশট অনুমোদিত নয়।";
+        display: block; padding: 40px; font-size: 22px; text-align: center;
+      }
+    }
+  </style>
+</head>
+<body class="guest-preview">
+
+<div id="accessGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" style="display:none;">
+  <div class="gate-card">
+    <button type="button" id="closeGateBtn" class="gate-close" aria-label="বন্ধ করুন">✕</button>
+    <div class="gate-badge">🔐</div>
+    <h2 id="gateTitle">সিক্রেট কোড লিখুন</h2>
+    <p id="gateDesc">আপনি গেস্ট হিসেবে ডিজাইন দেখতে পারবেন, কিন্তু ডাউনলোড, এডিট/ব্যবহার বা স্ক্রিনশট নিতে হলে সিক্রেট কোড প্রয়োজন।</p>
+    <input type="password" id="secretCodeInput" class="gate-input" placeholder="সিক্রেট কোড লিখুন" autocomplete="off" />
+    <div class="gate-actions">
+      <button type="button" id="unlockBtn" class="gate-unlock">🔓 কোড দিয়ে আনলক করুন</button>
+      <a id="waRequestLink" class="gate-wa" target="_blank" rel="noopener noreferrer"
+         href="https://wa.me/?text=Hello%20KhanNex%20IT%2C%20I%20need%20the%20secret%20access%20code%20for%20KhanNex%20IT%20premium%20editing%20studio.">
+        💬 WhatsApp-এ কোডের জন্য মেসেজ দিন
+      </a>
+    </div>
+    <div id="gateError" class="gate-error"></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-badge">K</div>
+      <div>
+        <h1>KhanNex IT <span>premium editing studio</span></h1>
+        <p>Social Media Security & Recovery Post / Photo Card Editor • HD PNG Export</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-ghost" id="randLightBtn">🌤️ র‍্যান্ডম হালকা</button>
+      <button type="button" class="btn-ghost" id="randPremBtn">💎 র‍্যান্ডম প্রিমিয়াম</button>
+      <button type="button" class="btn-ghost" id="randAllBtn">🎲 র‍্যান্ডম সব</button>
+      <button type="button" class="btn-primary" id="dlBtn">⬇ HD PNG</button>
+    </div>
+  </div>
+</header>
+
+<div class="guest-banner" id="guestBanner">
+  <span>👁️ গেস্ট প্রিভিউ মোড: আপনি দেখতে পারবেন, কিন্তু ডাউনলোড/ব্যবহার/স্ক্রিনশটের জন্য সিক্রেট কোড লাগবে।</span>
+  <button type="button" class="guest-banner-btn" id="openCodeModalBtn">🔐 সিক্রেট কোড লিখুন</button>
+</div>
+<div class="capture-shield" id="captureShield">
+  <div class="capture-shield-box">
+    <h3>🚫 স্ক্রিনশট / ক্যাপচার সুরক্ষিত</h3>
+    <p>স্ক্রিনশট বা কপি করতে হলে আগে সিক্রেট কোড লিখুন।</p>
+    <button type="button" class="gate-unlock" id="shieldCodeBtn">🔐 সিক্রেট কোড লিখুন</button>
+  </div>
+</div>
+
+
+<main class="workspace">
+  <section class="panel">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="pEdit">✍️ সহজ এডিট</button>
+      <button type="button" class="tab-btn" data-tab="pPhone">📱 শেপ ও ফ্রেম</button>
+      <button type="button" class="tab-btn" data-tab="pThemes">🎨 থিম</button>
+      <button type="button" class="tab-btn" data-tab="pMedia">🖼️ ছবি</button>
+    </div>
+
+    <!-- Easy Edit Tab -->
+    <div class="tab-pane active" id="pEdit">
+      <div class="preset-row">
+        <button type="button" class="btn-ghost" id="preEn">⚡ English Cyber</button>
+        <button type="button" class="btn-ghost" id="preBn">🇧🇩 বাংলা সাইবার</button>
+      </div>
+      <div>
+        <label>মূল হেডলাইন (অটো-ফিট, কখনো কাটবে না)</label>
+        <input type="text" id="line1" value="SUSPENDED ACCOUNT" />
+      </div>
+      <div class="row">
+        <div><label>হাইলাইট শব্দ</label><input type="text" id="line2" value="RECOVERED" /></div>
+        <div><label>সাবটাইটেল</label><input type="text" id="line3" value="Cyber Security • Khannex IT" /></div>
+      </div>
+      <div class="row">
+        <div>
+          <label>প্রিমিয়াম ইংরেজি ফন্ট (১৪টি)</label>
+          <select id="font">
+            <option value="Orbitron">1. Orbitron (Cyber Tech)</option>
+            <option value="Syne">2. Syne (Ultra Premium)</option>
+            <option value="Rajdhani">3. Rajdhani (Futuristic)</option>
+            <option value="Archivo Black">4. Archivo Black (Heavy Modern)</option>
+            <option value="Cinzel">5. Cinzel (Royal Luxury)</option>
+            <option value="Poppins">6. Poppins ExtraBold (Pro Clean)</option>
+            <option value="Bebas Neue">7. Bebas Neue (Stylish Tall)</option>
+            <option value="Anton">8. Anton (Bold Poster)</option>
+            <option value="Teko">9. Teko (Modern Display)</option>
+            <option value="Montserrat">10. Montserrat (Agency Pro)</option>
+            <option value="Barlow Condensed">11. Barlow Condensed (Sharp)</option>
+            <option value="Oswald">12. Oswald (Headline)</option>
+            <option value="Plus Jakarta Sans">13. Plus Jakarta Sans (Clean)</option>
+            <option value="Hind Siliguri">14. Hind Siliguri (বাংলা + ইংরেজি)</option>
+          </select>
+        </div>
+        <div>
+          <label>ডিফল্ট ফোন ফ্রেম (১০টি)</label>
+          <select id="phoneFrame">
+            <option value="whiteClean">1. Clean White Bezel (রেফারেন্স স্টাইল)</option>
+            <option value="whiteGlow">2. White Rim + Glow (রেফারেন্স)</option>
+            <option value="titanium">3. Titanium Pro (Metallic)</option>
+            <option value="island">4. Dynamic Island (iPhone)</option>
+            <option value="neonBorder">3. Cyber Neon Frame</option>
+            <option value="clean">4. Clean Frameless (Minimal)</option>
+            <option value="notch">5. Classic Notch</option>
+            <option value="punch">6. Punch-Hole (Android)</option>
+            <option value="dualPunch">7. Dual Punch-Hole</option>
+            <option value="waterdrop">8. Waterdrop Notch</option>
+            <option value="goldLuxury">9. Gold Luxury Frame</option>
+            <option value="glassEdge">10. Glassmorphism Edge</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>বাম ফোন জুম</label><input type="range" id="lZ" min="1" max="2.2" step="0.05" value="1" /></div>
+        <div><label>ডান ফোন জুম</label><input type="range" id="rZ" min="1" max="2.2" step="0.05" value="1" /></div>
+      </div>
+      <div class="row">
+        <div>
+          <label>প্রিমিয়াম ফিনিশ</label>
+          <select id="premMode">
+            <option value="agency">Agency Pro (Vignette + Seal)</option>
+            <option value="foil">Gold Foil Highlight</option>
+            <option value="minimal">Ultra Clean Editorial</option>
+          </select>
+        </div>
+        <div><label>ফুটার ব্যান্ড টেক্সট</label><input type="text" id="footerTxt" value="Verified Cyber Recovery • Khannex IT" /></div>
+      </div>
+
+    </div>
+
+    <!-- Phone Layout Shapes & Frame Tab -->
+    <div class="tab-pane" id="pPhone">
+      <label>ফোনের পজিশন ও শেপ (১ ক্লিকেই বদলান)</label>
+      <div class="layout-grid" id="layoutBtns">
+        <button type="button" class="lay-btn active" data-lay="step">⬋⬈ উপর-নিচ</button>
+        <button type="button" class="lay-btn" data-lay="side">⬌ পাশাপাশি</button>
+        <button type="button" class="lay-btn" data-lay="tilt">╲╱ V-শেপ</button>
+        <button type="button" class="lay-btn" data-lay="arc">⌒ রাউন্ড আর্ক</button>
+        <button type="button" class="lay-btn" data-lay="stack">▣ ওভারল্যাপ</button>
+        <button type="button" class="lay-btn" data-lay="vertical">⬍ সোজা উপর-নিচ</button>
+        <button type="button" class="lay-btn" data-lay="fan">◔ ফ্যান টিল্ট</button>
+        <button type="button" class="lay-btn" data-lay="diagonal">⟋ ডায়াগনাল</button>
+        <button type="button" class="lay-btn" data-lay="staggered">⇅ অফসেট</button>
+        <button type="button" class="lay-btn" data-lay="overlapLeft">◧ বাম সামনে</button>
+        <button type="button" class="lay-btn" data-lay="overlapRight">◨ ডান সামনে</button>
+        <button type="button" class="lay-btn" data-lay="spotlight">◎ স্পটলাইট</button>
+      </div>
+      <div class="row">
+        <div><label>বাম ফোন অ্যাঙ্গেল</label><input type="range" id="lAng" min="-25" max="25" value="-5" /></div>
+        <div><label>ডান ফোন অ্যাঙ্গেল</label><input type="range" id="rAng" min="-25" max="25" value="5" /></div>
+      </div>
+      <div class="row">
+        <div><label>বাম নিচ ব্যাজ</label><input type="text" id="lBadge" value="⚠️ SUSPENDED" /></div>
+        <div><label>ডান নিচ ব্যাজ</label><input type="text" id="rBadge" value="✅ RECOVERED" /></div>
+      </div>
+      <div class="row">
+        <div><label>ফ্রেমের কাস্টম কালার</label><input type="color" id="frameColor" value="#1e293b" /></div>
+        <div><label>ফ্রেম রাউন্ড (Radius)</label><input type="range" id="frameRadius" min="18" max="50" value="36" /></div>
+      </div>
+      <div class="row">
+        <div>
+          <label>তীর / এরো স্টাইল (১৮ রকম)</label>
+          <select id="arrowStyle">
+            <option value="glow">1. গ্লো কার্ভ এরো</option>
+            <option value="pill">2. ব্যাজ + এরো (→)</option>
+            <option value="line">3. সিম্পল শার্প এরো</option>
+            <option value="double">4. ডাবল প্যারালাল এরো</option>
+            <option value="chevron">5. ট্রিপল শেভরন (>>>)</option>
+            <option value="neonArc">6. নিয়নের ডুয়াল আর্ক</option>
+            <option value="dashed">7. ড্যাশড সাইবার লাইন</option>
+            <option value="thickBlock">8. থিক ব্লক এরো</option>
+            <option value="shieldArrow">9. শিল্ড পিল এরো</option>
+            <option value="badgeText">10. FIX ব্যাজ এরো</option>
+            <option value="bolt">11. থান্ডার বোল্ট ⚡</option>
+            <option value="twinCurve">12. আপ-ডাউন টুইন কার্ভ</option>
+            <option value="roundedCapsule">13. ক্যাপসুল রিং এরো</option>
+            <option value="cyberBracket">14. সাইবার ব্র্যাকেট</option>
+            <option value="goldRibbon">15. গোল্ড রিবন এরো</option>
+            <option value="pulseRing">16. পালস সার্কেল এরো</option>
+            <option value="sharpTri">17. শার্প ট্রায়াঙ্গেল</option>
+            <option value="off">18. এরো বন্ধ</option>
+          </select>
+        </div>
+        <div><label>এরো কালার</label><input type="color" id="arrowColor" value="#facc15" /></div>
+      </div>
+      <div>
+        <label>কুইক এরো সিলেক্টর (ক্লিক করে বদলান)</label>
+        <div class="arrow-grid" id="arrowBtns"></div>
+      </div>
+      <p class="hint">টিপস: “উপর-নিচ” বা “পাশাপাশি” বাটনে ক্লিক করে সরাসরি প্রিভিউতে দেখুন।</p>
+    </div>
+
+    <!-- Themes Tab -->
+    <div class="tab-pane" id="pThemes">
+      <div class="cats" id="cats"></div>
+      <input type="search" id="search" placeholder="নম্বর বা নাম খুঁজুন (যেমন: 12, 850, 1500, Soft, Mint, Cyber)..." />
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="hint" id="themeCount">মোট ১৫০০+ থিম</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button type="button" class="btn-ghost" id="prevPage" style="padding:5px 9px;font-size:11px;">◀ আগের পেজ</button>
+          <select id="themeRange" style="width:auto;padding:5px 8px;font-size:11px;"></select>
+          <button type="button" class="btn-ghost" id="nextPage" style="padding:5px 9px;font-size:11px;">পরবর্তী পেজ ▶</button>
+        </div>
+      </div>
+      <div class="grid" id="themes"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#020617;border:1px solid var(--border);border-radius:12px;">
+        <span class="hint" id="pageInfo">পেজ ১</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-ghost" id="prevPageBottom" style="padding:6px 10px;font-size:11px;">◀ আগের পেজ</button>
+          <button type="button" class="btn-primary" id="nextPageBottom" style="padding:6px 10px;font-size:11px;">পরবর্তী পেজ ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Media Tab -->
+    <div class="tab-pane" id="pMedia">
+      <div class="row">
+        <div><label>বাম ফোন (Before)</label><input type="file" id="leftIn" accept="image/*" /></div>
+        <div><label>ডান ফোন (After)</label><input type="file" id="rightIn" accept="image/*" /></div>
+      </div>
+      <div class="row">
+        <div><label>লোগো (PNG/JPG)</label><input type="file" id="logoIn" accept="image/*" /></div>
+        <div><label>কাস্টম ব্যাকগ্রাউন্ড</label><input type="file" id="bgIn" accept="image/*" /></div>
+      </div>
+      <button type="button" class="btn-ghost" id="swapBtn">⇄ Before / After অদল-বদল</button>
+    </div>
+    <div style="height: 220px;" class="mobile-spacer"></div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head">
+      <div class="meta-pill" id="meta">থিম #1 • Dark Cyber • refTealSlash • Final</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-ghost" id="togglePrev">⤢ বড়/ছোট</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="c" width="1080" height="1080"></canvas>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  © 2026 <strong>KhanNex IT premium editing studio</strong> • Social Media Security & Recovery Photo Card Editor • 100% Browser-Based HD Export
+</footer>
+
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const cats = ['All', 'FB Cyber', 'Soft Cyber', 'Mint Tech', 'Ice Blue', 'Pearl Shield', 'Dark Cyber', 'Gold'];
+const patterns = ['fbDots', 'fbBokeh', 'circuit', 'hexShield', 'radar', 'cyberGrid', 'nodes', 'matrixSoft'];
+const frameList = ['titanium', 'island', 'neonBorder', 'clean', 'notch', 'punch', 'dualPunch', 'waterdrop', 'goldLuxury', 'glassEdge'];
+const layoutList = ['step', 'side', 'tilt', 'arc', 'stack', 'vertical', 'fan', 'diagonal', 'staggered', 'overlapLeft', 'overlapRight', 'spotlight'];
+const themes = [];
+
+// Generate 1,530 vibrant, non-dry Social Media Security & Recovery themes
+const secPalettes = [
+  // [cat, light, h1, s1, l1, h2, s2, l2, glowH, glowS, glowL, c1, c2]
+  ['FB Cyber', false, 217, 92, 16, 224, 96, 8, 199, 98, 56, '#facc15', '#ffffff'],
+  ['FB Cyber', true,  214, 95, 92, 202, 92, 82, 217, 92, 52, '#0f172a', '#1877f2'],
+  ['Soft Cyber', true, 192, 88, 92, 258, 76, 86, 265, 88, 60, '#1e1b4b', '#0284c7'],
+  ['Mint Tech', true,  156, 84, 90, 178, 86, 81, 160, 92, 42, '#064e3b', '#0d9488'],
+  ['Ice Blue', true,  198, 94, 91, 228, 88, 83, 192, 96, 48, '#0c4a6e', '#2563eb'],
+  ['Pearl Shield', true, 280, 72, 93, 332, 82, 87, 326, 86, 54, '#311042', '#db2777'],
+  ['Dark Cyber', false, 268, 88, 14, 316, 86, 9, 186, 98, 54, '#fef08a', '#f472b6'],
+  ['Dark Cyber', false, 162, 92, 11, 206, 95, 7, 152, 96, 50, '#a7f3d0', '#38bdf8'],
+  ['Dark Cyber', false, 348, 88, 15, 22, 92, 9, 355, 95, 60, '#fde047', '#fb7185'],
+  ['Gold', false, 34, 88, 14, 18, 82, 8, 45, 98, 55, '#fef08a', '#fb923c'],
+  ['Gold', true,  42, 94, 91, 24, 90, 82, 32, 95, 48, '#451a03', '#d97706'],
+  ['FB Cyber', false, 232, 90, 15, 194, 92, 10, 48, 98, 56, '#ffffff', '#38bdf8']
+];
+
+for (let i = 0; i < 1530; i++) {
+  const base = secPalettes[i % secPalettes.length];
+  const cat = cats[1 + (i % (cats.length - 1))];
+  const isLight = cat === 'Dark Cyber' ? false : (cat === 'Gold' ? (i % 3 !== 0) : (i % 5 !== 0));
+  const shift = ((i * 29) % 54) - 27;
+  const h1 = (base[2] + shift + 360) % 360;
+  const h2 = (base[5] + shift + 360) % 360;
+  const gh = (base[8] + ((i * 19) % 40) + 360) % 360;
+  const pat = patterns[(i * 5 + Math.floor(i / 6)) % patterns.length];
+
+  themes.push({
+    id: i + 1,
+    cat,
+    light: isLight,
+    angle: ((i * 37) % 360) * Math.PI / 180,
+    bg1: isLight
+      ? `hsl(${h1}, ${Math.min(96, base[3] + 8)}%, ${88 + (i % 6)}%)`
+      : `hsl(${h1}, ${Math.min(96, base[3] + 6)}%, ${11 + (i % 8)}%)`,
+    bg2: isLight
+      ? `hsl(${h2}, ${Math.min(96, base[6] + 10)}%, ${76 + (i % 8)}%)`
+      : `hsl(${h2}, ${Math.min(98, base[6] + 6)}%, ${5 + (i % 6)}%)`,
+    glow: `hsl(${gh}, ${isLight ? 90 : 96}%, ${isLight ? 46 : 58}%)`,
+    c1: isLight ? '#0f172a' : '#facc15',
+    c2: isLight ? `hsl(${h2}, 88%, 34%)` : '#ffffff',
+    c3: isLight ? '#334155' : '#e2e8f0',
+    pat,
+    showFb: (cat === 'FB Cyber') || (i % 3 === 0 && cat !== 'Pearl Shield'),
+    defaultFrame: frameList[i % frameList.length],
+    defaultLayout: layoutList[(i * 3) % layoutList.length],
+    name: `${cat} #${i + 1}`
+  });
+}
+
+// Curated #1-#5: Exact 4 Screenshot Styles + 1 Light Soft Cyber
+themes[0] = {
+  id: 1, cat: 'Dark Cyber', light: false, angle: 0.62,
+  bg1: '#041f24', bg2: '#01080a', glow: '#0891b2',
+  c1: '#facc15', c2: '#ffffff', c3: '#e2e8f0', pat: 'refTealSlash', showFb: false, name: 'Teal Diagonal Dots (Ref 1)'
+};
+themes[1] = {
+  id: 2, cat: 'Dark Cyber', light: false, angle: 0.78,
+  bg1: '#020817', bg2: '#031538', glow: '#1d4ed8',
+  c1: '#facc15', c2: '#ffffff', c3: '#e2e8f0', pat: 'refStarGlow', showFb: false, name: 'Midnight Star Glow (Ref 2)'
+};
+themes[2] = {
+  id: 3, cat: 'Dark Cyber', light: false, angle: 0.50,
+  bg1: '#02060c', bg2: '#010306', glow: '#06b6d4',
+  c1: '#facc15', c2: '#ffffff', c3: '#e2e8f0', pat: 'refHalftone', showFb: false, name: 'Black Halftone Matrix (Ref 3)'
+};
+themes[3] = {
+  id: 4, cat: 'Dark Cyber', light: false, angle: 0.55,
+  bg1: '#061a36', bg2: '#020612', glow: '#2563eb',
+  c1: '#facc15', c2: '#ffffff', c3: '#cbd5e1', pat: 'fbBokeh', showFb: true, name: 'Navy Glow FB'
+};
+themes[4] = {
+  id: 5, cat: 'Soft Cyber', light: true, angle: 0.65,
+  bg1: '#eff6ff', bg2: '#dbeafe', glow: '#1877f2',
+  c1: '#0f172a', c2: '#1877f2', c3: '#334155', pat: 'fbDots', showFb: true, name: 'Soft Ice FB'
+};
+
+let cur = themes[0], curCat = 'All', curLayout = 'tilt', curPage = 0; const PAGE_SIZE = 120;
+let leftImg = null, rightImg = null, logoImg = null, bgImg = null;
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+});
+
+// Layout Buttons
+document.querySelectorAll('.lay-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lay-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  curLayout = b.dataset.lay;
+  if (curLayout === 'side') { lAng.value = 0; rAng.value = 0; }
+  else if (curLayout === 'step') { lAng.value = -4; rAng.value = 4; }
+  else if (curLayout === 'tilt') { lAng.value = -9; rAng.value = 9; }
+  else if (curLayout === 'arc') { lAng.value = -14; rAng.value = 14; }
+  else if (curLayout === 'stack') { lAng.value = -7; rAng.value = 6; }
+  else if (curLayout === 'vertical') { lAng.value = 0; rAng.value = 0; }
+  else if (curLayout === 'fan') { lAng.value = -16; rAng.value = 16; }
+  else if (curLayout === 'diagonal') { lAng.value = -10; rAng.value = -10; }
+  else if (curLayout === 'staggered') { lAng.value = -3; rAng.value = 3; }
+  else if (curLayout === 'overlapLeft') { lAng.value = -5; rAng.value = 8; }
+  else if (curLayout === 'overlapRight') { lAng.value = -8; rAng.value = 5; }
+  else if (curLayout === 'spotlight') { lAng.value = -6; rAng.value = 6; }
+  draw();
+});
+
+function alpha(col, a) {
+  if (!col) return `rgba(2,132,199,${a})`;
+  if (col.startsWith('hsl(')) return col.replace('hsl(', 'hsla(').replace(')', `, ${a})`);
+  if (col.startsWith('#')) {
+    const h = col.slice(1);
+    const n = parseInt(h, 16);
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+  }
+  return col;
+}
+
+function fitText(text, maxW, startSize, weight, font) {
+  let size = startSize;
+  ctx.font = `${weight} ${size}px "${font}","Hind Siliguri",sans-serif`;
+  while (ctx.measureText(text).width > maxW && size > 26) {
+    size -= 2;
+    ctx.font = `${weight} ${size}px "${font}","Hind Siliguri",sans-serif`;
+  }
+  return size;
+}
+
+function drawCover(img, x, y, w, h, z = 1) {
+  const ir = img.width / img.height, br = w / h;
+  let dw = w, dh = h;
+  if (ir > br) { dh = h * z; dw = dh * ir; } else { dw = w * z; dh = dw / ir; }
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawCyberPattern(W, H) {
+  ctx.save();
+  const isL = cur.light;
+  const gCol = cur.glow;
+
+  // 1. Official Layered Geometric Accent Shapes (Diagonal Ribbon / Header Bar / Corner Tech Blocks)
+  if (cur.id % 3 === 0) {
+    // Diagonal official agency split ribbon
+    ctx.fillStyle = alpha(gCol, isL ? 0.08 : 0.14);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W * 0.42, 0); ctx.lineTo(W * 0.18, H); ctx.lineTo(0, H);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = alpha(gCol, isL ? 0.06 : 0.10);
+    ctx.beginPath();
+    ctx.moveTo(W, H * 0.35); ctx.lineTo(W, H); ctx.lineTo(W * 0.45, H);
+    ctx.closePath(); ctx.fill();
+  } else if (cur.id % 3 === 1) {
+    // Official Top Header Accent Band + Subtle Curved Bottom Wave
+    ctx.fillStyle = alpha(gCol, isL ? 0.07 : 0.15);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 310);
+    ctx.quadraticCurveTo(W * 0.5, 360, 0, 290);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = alpha(gCol, isL ? 0.10 : 0.18);
+    ctx.beginPath();
+    ctx.moveTo(0, H - 180); ctx.quadraticCurveTo(W * 0.5, H - 260, W, H - 140);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  } else {
+    // Corporate Corner Polygonal Tech Frame
+    ctx.fillStyle = alpha(gCol, isL ? 0.08 : 0.16);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(360, 0); ctx.lineTo(0, 320); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W - 380, H); ctx.lineTo(W, H - 340); ctx.closePath(); ctx.fill();
+  }
+
+  // 2. Dual Official Ambient Lighting Orbs (No flat plain backgrounds)
+  const orb1 = ctx.createRadialGradient(140, 140, 10, 140, 140, 420);
+  orb1.addColorStop(0, alpha(gCol, isL ? 0.18 : 0.28)); orb1.addColorStop(1, 'transparent');
+  ctx.fillStyle = orb1; ctx.fillRect(0, 0, W, H);
+
+  const orb2 = ctx.createRadialGradient(W - 120, H - 140, 10, W - 120, H - 140, 460);
+  orb2.addColorStop(0, alpha(cur.c2, isL ? 0.10 : 0.22)); orb2.addColorStop(1, 'transparent');
+  ctx.fillStyle = orb2; ctx.fillRect(0, 0, W, H);
+
+  // 3. Unique Cyber Security & Facebook Recovery Texture Pattern per Theme
+  ctx.strokeStyle = alpha(gCol, isL ? 0.16 : 0.24);
+  ctx.fillStyle = alpha(gCol, isL ? 0.15 : 0.22);
+  ctx.lineWidth = 2;
+
+  if (cur.pat === 'refTealSlash') {
+    // Diagonal dark teal beam like Ref 1
+    ctx.fillStyle = alpha('#0d9488', 0.14);
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.25); ctx.lineTo(W * 0.55, 0); ctx.lineTo(W, 0); ctx.lineTo(0, H * 0.72);
+    ctx.closePath(); ctx.fill();
+    // Subtle corner dot grid
+    for (let x = 36; x < W - 20; x += 38) {
+      for (let y = 36; y < H - 20; y += 38) {
+        const dCorner = Math.min(Math.hypot(x - W, y), Math.hypot(x, y - H));
+        if (dCorner < 460) {
+          ctx.fillStyle = alpha('#5eead4', 0.35 * (1 - dCorner / 460));
+          ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+  } else if (cur.pat === 'refStarGlow') {
+    // Bottom royal blue horizon glow like Ref 2
+    const hg = ctx.createRadialGradient(W / 2, H + 40, 20, W / 2, H, 620);
+    hg.addColorStop(0, alpha('#2563eb', 0.65));
+    hg.addColorStop(0.55, alpha('#1d4ed8', 0.22));
+    hg.addColorStop(1, 'transparent');
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
+    // Scattered crisp stars/dust
+    for (let i = 0; i < 65; i++) {
+      const sx = (i * 197 + 43) % W;
+      const sy = (i * 149 + 29) % H;
+      const sr = (i % 5 === 0) ? 3.2 : 1.6;
+      ctx.fillStyle = alpha('#e2e8f0', 0.25 + (i % 4) * 0.14);
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cur.pat === 'refHalftone') {
+    // Blue-teal halftone dot matrix like Ref 3
+    for (let x = 28; x < W; x += 34) {
+      for (let y = 28; y < H; y += 34) {
+        const dist = Math.hypot(x - W / 2, y - 540);
+        const factor = Math.max(0.08, Math.min(1, dist / 540));
+        const r = 2 + factor * 5.2;
+        ctx.fillStyle = alpha(x > W / 2 ? '#0ea5e9' : '#2563eb', 0.18 + factor * 0.36);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  } else if (cur.pat === 'fbDots') {
+    for (let x = 44; x < W - 30; x += 42) {
+      for (let y = 44; y < H - 30; y += 42) {
+        const fade = Math.max(0.15, 1 - Math.hypot(x - W / 2, y - 460) / 680);
+        ctx.fillStyle = alpha(isL ? '#1877f2' : '#e2e8f0', (isL ? 0.22 : 0.28) * fade);
+        ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  } else if (cur.pat === 'fbBokeh') {
+    for (let i = 0; i < 36; i++) {
+      const bx = (i * 173 + 55) % W;
+      const by = (i * 211 + 85) % H;
+      const br = 4 + (i % 14);
+      ctx.fillStyle = alpha(i % 4 === 0 ? '#38bdf8' : gCol, isL ? 0.16 : 0.24);
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cur.pat === 'circuit') {
+    for (let i = 0; i < 20; i++) {
+      const x = (i * 117) % W, y = (i * 89) % H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 95, y); ctx.lineTo(x + 125, y + 38); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 125, y + 38, 5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (cur.pat === 'hexShield') {
+    for (let x = 40; x < W; x += 105) {
+      for (let y = 40; y < H; y += 96) {
+        ctx.beginPath();
+        for (let s = 0; s < 6; s++) {
+          const ang = s * Math.PI / 3;
+          const px = x + Math.cos(ang) * 32, py = y + Math.sin(ang) * 32;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+  } else if (cur.pat === 'radar') {
+    [150, 250, 350, 460].forEach(r => {
+      ctx.beginPath(); ctx.arc(W / 2, 650, r, 0, Math.PI * 2); ctx.stroke();
+    });
+  } else if (cur.pat === 'cyberGrid') {
+    for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  } else if (cur.pat === 'nodes') {
+    const pts = [];
+    for (let i = 0; i < 24; i++) pts.push({ x: (i * 181 + 40) % W, y: (i * 233 + 60) % H });
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 220) {
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    for (let x = 28; x < W; x += 44) {
+      for (let y = 28; y < H; y += 44) {
+        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  // 3b. Optional Subtle Facebook 'f' Badges (Only on select themes, NOT all)
+  if (cur.showFb) {
+    const fbCoords = [
+      { x: 110, y: 390, s: 28, r: -0.18 },
+      { x: 970, y: 420, s: 32, r: 0.22 },
+      { x: 95, y: 890, s: 24, r: 0.14 },
+      { x: 985, y: 920, s: 26, r: -0.16 }
+    ];
+    fbCoords.forEach(fb => {
+      ctx.save();
+      ctx.translate(fb.x, fb.y);
+      ctx.rotate(fb.r);
+      ctx.fillStyle = alpha('#1877f2', isL ? 0.16 : 0.22);
+      ctx.beginPath(); ctx.roundRect(-fb.s, -fb.s, fb.s * 2, fb.s * 2, 14); ctx.fill();
+      ctx.fillStyle = alpha('#ffffff', isL ? 0.55 : 0.42);
+      ctx.font = `900 ${Math.round(fb.s * 1.45)}px "Plus Jakarta Sans",sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('f', 4, 3);
+      ctx.restore();
+    });
+  }
+
+  // 4. Crisp Official Poster Double-Border Frame
+  ctx.strokeStyle = alpha(gCol, isL ? 0.30 : 0.42);
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(24, 24, W - 48, H - 48, 28); ctx.stroke();
+
+  ctx.strokeStyle = alpha(gCol, isL ? 0.14 : 0.22);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(38, 38, W - 76, H - 76, 20); ctx.stroke();
+
+  // 5. Cyber Security Shield Watermark (Top-Right)
+  ctx.strokeStyle = alpha(gCol, isL ? 0.28 : 0.38);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(960, 52); ctx.lineTo(1008, 68); ctx.lineTo(1008, 110);
+  ctx.quadraticCurveTo(1008, 146, 960, 166);
+  ctx.quadraticCurveTo(912, 146, 912, 110);
+  ctx.lineTo(912, 68); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(943, 108); ctx.lineTo(956, 121); ctx.lineTo(981, 92); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPhone(cx, cy, w, h, angleDeg, img, label, z, badge) {
+  const style = document.getElementById('phoneFrame').value;
+  const customCol = document.getElementById('frameColor').value;
+  const rad = parseInt(document.getElementById('frameRadius').value, 10) || 36;
+  const pad = style === 'titanium' ? 14 : (style === 'goldLuxury' ? 13 : (style === 'clean' ? 7 : 11));
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angleDeg * Math.PI / 180);
+
+  let frameFill = customCol;
+  if (style === 'whiteClean' || style === 'whiteGlow') frameFill = '#f8fafc';
+  else if (style === 'neonBorder') frameFill = cur.glow;
+  else if (style === 'goldLuxury') frameFill = '#eab308';
+  else if (style === 'titanium') frameFill = '#334155';
+  else if (style === 'glassEdge') frameFill = 'rgba(255,255,255,0.45)';
+  else if (cur.light && customCol === '#1e293b') frameFill = '#0f172a';
+
+  ctx.shadowColor = cur.light ? 'rgba(15,23,42,0.22)' : alpha(cur.glow, 0.55);
+  ctx.shadowBlur = (style === 'neonBorder' || style === 'whiteGlow') ? 42 : 30;
+  ctx.shadowOffsetY = cur.light ? 16 : 0;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2 - pad, -h / 2 - pad, w + pad * 2, h + pad * 2, rad + pad - 2);
+  ctx.fillStyle = frameFill;
+  ctx.fill();
+
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = style === 'goldLuxury' ? '#fef08a' : (cur.light ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.45)');
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Clip Screen
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, rad);
+  ctx.clip();
+
+  if (img) drawCover(img, -w / 2, -h / 2, w, h, z);
+  else {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 28px "Hind Siliguri"';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, 0, 10);
+  }
+
+  // Camera Notch Styles
+  ctx.fillStyle = '#020617';
+  if (style === 'island' || style === 'titanium' || style === 'neonBorder' || style === 'goldLuxury') {
+    ctx.beginPath(); ctx.roundRect(-52, -h / 2 + 10, 104, 22, 11); ctx.fill();
+  } else if (style === 'notch') {
+    ctx.beginPath(); ctx.roundRect(-68, -h / 2 - 2, 136, 26, [0, 0, 15, 15]); ctx.fill();
+  } else if (style === 'punch') {
+    ctx.beginPath(); ctx.arc(0, -h / 2 + 19, 9, 0, Math.PI * 2); ctx.fill();
+  } else if (style === 'dualPunch') {
+    ctx.beginPath(); ctx.roundRect(-32, -h / 2 + 11, 64, 17, 9); ctx.fill();
+  } else if (style === 'waterdrop') {
+    ctx.beginPath();
+    ctx.moveTo(-26, -h / 2 - 2);
+    ctx.quadraticCurveTo(0, -h / 2 + 32, 26, -h / 2 - 2);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // Luxury Glass / Rim Sheen across screen
+  const premMode = document.getElementById('premMode').value;
+  if (premMode !== 'minimal') {
+    const sheen = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0.03)');
+    sheen.addColorStop(1, 'transparent');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+  }
+
+  // Badge Pill
+  if (badge) {
+    ctx.fillStyle = label === 'AFTER' ? '#059669' : '#dc2626';
+    ctx.beginPath(); ctx.roundRect(-w / 2 + 24, h / 2 - 54, w - 48, 38, 19); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 18px "Hind Siliguri","Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(badge, 0, h / 2 - 28);
+  }
+  ctx.restore();
+}
+
+const arrowStyleList = [
+  ['glow', '1. গ্লো কার্ভ'],
+  ['pill', '2. ব্যাজ →'],
+  ['line', '3. শার্প লাইন'],
+  ['double', '4. ডাবল এরো'],
+  ['chevron', '5. শেভরন >>>'],
+  ['neonArc', '6. নিয়নের আর্ক'],
+  ['dashed', '7. ড্যাশড'],
+  ['thickBlock', '8. থিক ব্লক'],
+  ['shieldArrow', '9. শিল্ড এরো'],
+  ['badgeText', '10. FIX ব্যাজ'],
+  ['bolt', '11. বোল্ট ⚡'],
+  ['twinCurve', '12. টুইন কার্ভ'],
+  ['roundedCapsule', '13. ক্যাপসুল'],
+  ['cyberBracket', '14. ব্র্যাকেট'],
+  ['goldRibbon', '15. গোল্ড রিবন'],
+  ['pulseRing', '16. পালস রিং'],
+  ['sharpTri', '17. ট্রায়াঙ্গেল'],
+  ['off', '18. বন্ধ']
+];
+
+function renderArrowButtons() {
+  const el = document.getElementById('arrowBtns');
+  const sel = document.getElementById('arrowStyle');
+  if (!el || !sel) return;
+  el.innerHTML = '';
+  arrowStyleList.forEach(([val, lbl]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'arr-btn' + (sel.value === val ? ' active' : '');
+    b.textContent = lbl;
+    b.onclick = () => {
+      sel.value = val;
+      renderArrowButtons();
+      draw();
+    };
+    el.appendChild(b);
+  });
+}
+
+function drawArrowConnector(layout) {
+  const mode = document.getElementById('arrowStyle')?.value || 'glow';
+  if (mode === 'off') return;
+
+  const customCol = document.getElementById('arrowColor')?.value;
+  const col = (customCol && customCol !== '#facc15') ? customCol : (cur.light ? '#0f172a' : '#facc15');
+  const accent = cur.glow || '#38bdf8';
+
+  ctx.save();
+  if (layout === 'vertical') {
+    const x = 540, y1 = 668, y2 = 698;
+    ctx.strokeStyle = alpha(accent, 0.55);
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, y2 - 6); ctx.lineTo(x + 18, y2 - 6); ctx.lineTo(x, y2 + 18);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  let start = { x: 485, y: 675 }, ctrl = { x: 540, y: 615 }, end = { x: 595, y: 675 };
+  if (layout === 'side') { start = { x: 492, y: 675 }; ctrl = { x: 540, y: 622 }; end = { x: 588, y: 675 }; }
+  else if (layout === 'step') { start = { x: 482, y: 650 }; ctrl = { x: 542, y: 605 }; end = { x: 602, y: 685 }; }
+  else if (layout === 'tilt') { start = { x: 475, y: 685 }; ctrl = { x: 540, y: 625 }; end = { x: 605, y: 685 }; }
+  else if (layout === 'arc') { start = { x: 452, y: 680 }; ctrl = { x: 540, y: 585 }; end = { x: 628, y: 680 }; }
+  else if (layout === 'stack') { start = { x: 505, y: 635 }; ctrl = { x: 560, y: 595 }; end = { x: 618, y: 655 }; }
+  else if (layout === 'fan') { start = { x: 462, y: 675 }; ctrl = { x: 540, y: 605 }; end = { x: 618, y: 675 }; }
+  else if (layout === 'diagonal') { start = { x: 485, y: 645 }; ctrl = { x: 545, y: 635 }; end = { x: 605, y: 715 }; }
+  else if (layout === 'staggered') { start = { x: 480, y: 710 }; ctrl = { x: 545, y: 645 }; end = { x: 605, y: 645 }; }
+  else if (layout === 'overlapLeft') { start = { x: 545, y: 640 }; ctrl = { x: 585, y: 605 }; end = { x: 635, y: 655 }; }
+  else if (layout === 'overlapRight') { start = { x: 455, y: 655 }; ctrl = { x: 505, y: 605 }; end = { x: 545, y: 640 }; }
+  else if (layout === 'spotlight') { start = { x: 465, y: 685 }; ctrl = { x: 525, y: 630 }; end = { x: 582, y: 675 }; }
+
+  const mx = (start.x + 2 * ctrl.x + end.x) / 4;
+  const my = (start.y + 2 * ctrl.y + end.y) / 4;
+  const ang = Math.atan2(end.y - ctrl.y, end.x - ctrl.x);
+
+  const drawHead = (px, py, a, len = 28, fillCol = col) => {
+    ctx.fillStyle = fillCol;
+    ctx.beginPath();
+    ctx.moveTo(px + Math.cos(a) * 8, py + Math.sin(a) * 8);
+    ctx.lineTo(px - Math.cos(a - 0.55) * len, py - Math.sin(a - 0.55) * len);
+    ctx.lineTo(px - Math.cos(a + 0.55) * len, py - Math.sin(a + 0.55) * len);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  if (mode === 'glow' || mode === 'pill') {
+    ctx.shadowColor = alpha(accent, 0.75);
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = alpha('#020617', cur.light ? 0.55 : 0.85);
+    ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  if (mode === 'double') {
+    [-10, 10].forEach(off => {
+      ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(start.x, start.y + off); ctx.quadraticCurveTo(ctrl.x, ctrl.y + off, end.x, end.y + off); ctx.stroke();
+    });
+    drawHead(end.x, end.y, ang, 24);
+  } else if (mode === 'chevron') {
+    for (let k = -1; k <= 1; k++) {
+      const cx = mx + k * 24, cy = my + k * 4;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      ctx.strokeStyle = k === 1 ? '#10b981' : col;
+      ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-12, -18); ctx.lineTo(10, 0); ctx.lineTo(-12, 18); ctx.stroke();
+      ctx.restore();
+    }
+  } else if (mode === 'neonArc') {
+    ctx.shadowColor = accent; ctx.shadowBlur = 24;
+    ctx.strokeStyle = accent; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y); ctx.stroke();
+    ctx.shadowBlur = 0;
+    drawHead(end.x, end.y, ang, 28, '#ffffff');
+  } else if (mode === 'dashed') {
+    ctx.setLineDash([12, 10]);
+    ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y); ctx.stroke();
+    ctx.setLineDash([]);
+    drawHead(end.x, end.y, ang, 24);
+  } else if (mode === 'thickBlock') {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.roundRect(mx - 54, my - 26, 108, 52, 14); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = '900 22px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('NEXT →', mx, my + 1);
+  } else if (mode === 'shieldArrow') {
+    ctx.fillStyle = '#020617';
+    ctx.beginPath(); ctx.arc(mx, my, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#10b981'; ctx.font = '900 26px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('➔', mx, my + 1);
+  } else if (mode === 'badgeText') {
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.roundRect(mx - 44, my - 22, 88, 44, 12); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 18px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('FIX →', mx, my + 1);
+  } else if (mode === 'bolt') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(mx - 12, my - 30); ctx.lineTo(mx + 14, my - 30); ctx.lineTo(mx + 2, my - 2);
+    ctx.lineTo(mx + 20, my - 2); ctx.lineTo(mx - 14, my + 32); ctx.lineTo(mx - 3, my + 4);
+    ctx.lineTo(mx - 20, my + 4); ctx.closePath(); ctx.fill();
+  } else if (mode === 'twinCurve') {
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(start.x, start.y + 18); ctx.quadraticCurveTo(mx, my + 42, end.x, end.y + 18); ctx.stroke();
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(start.x, start.y - 14); ctx.quadraticCurveTo(ctrl.x, ctrl.y - 12, end.x, end.y - 14); ctx.stroke();
+    drawHead(end.x, end.y - 14, ang, 24, '#10b981');
+  } else if (mode === 'roundedCapsule') {
+    ctx.fillStyle = alpha('#0f172a', 0.92);
+    ctx.beginPath(); ctx.roundRect(mx - 58, my - 24, 116, 48, 24); ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '800 16px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('BEFORE →', mx, my + 1);
+  } else if (mode === 'cyberBracket') {
+    ctx.strokeStyle = accent; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(mx - 28, my - 24); ctx.lineTo(mx - 12, my - 24); ctx.lineTo(mx - 12, my + 24); ctx.lineTo(mx - 28, my + 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx + 28, my - 24); ctx.lineTo(mx + 12, my - 24); ctx.lineTo(mx + 12, my + 24); ctx.lineTo(mx + 28, my + 24); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = '900 22px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('→', mx, my + 1);
+  } else if (mode === 'goldRibbon') {
+    const gg = ctx.createLinearGradient(mx - 50, my - 20, mx + 50, my + 20);
+    gg.addColorStop(0, '#fef08a'); gg.addColorStop(0.5, '#f59e0b'); gg.addColorStop(1, '#fde047');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.roundRect(mx - 50, my - 22, 100, 44, 10); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.font = '900 17px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SOLVED →', mx, my + 1);
+  } else if (mode === 'pulseRing') {
+    ctx.strokeStyle = alpha(accent, 0.45); ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(mx, my, 42, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#090d16'; ctx.font = '900 24px "Plus Jakarta Sans",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('→', mx, my + 1);
+  } else if (mode === 'sharpTri') {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(mx, my, 36, 0, Math.PI * 2); ctx.fill();
+    drawHead(mx + 14, my, 0, 38, col);
+  } else {
+    ctx.strokeStyle = col; ctx.lineWidth = mode === 'line' ? 7 : 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y); ctx.stroke();
+    drawHead(end.x, end.y, ang, mode === 'line' ? 22 : 28);
+    if (mode === 'pill') {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(mx - 34, my - 17, 68, 34, 17); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 16px "Plus Jakarta Sans",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('→', mx, my + 1);
+    }
+  }
+
+  ctx.restore();
+}
+
+function draw() {
+  const W = 1080, H = 1080, font = document.getElementById('font').value;
+
+  if (bgImg) drawCover(bgImg, 0, 0, W, H, 1);
+  else {
+    const gx = Math.cos(cur.angle) * 540 + 540, gy = Math.sin(cur.angle) * 540 + 540;
+    const g = ctx.createLinearGradient(W - gx, H - gy, gx, gy);
+    g.addColorStop(0, cur.bg1); g.addColorStop(1, cur.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawCyberPattern(W, H);
+  }
+
+  // Soft Cyber Ambient Glow
+  const rg = ctx.createRadialGradient(W / 2, 620, 40, W / 2, 620, 460);
+  rg.addColorStop(0, alpha(cur.glow, cur.light ? 0.14 : 0.34)); rg.addColorStop(1, 'transparent');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+  if (logoImg) {
+    const r = Math.min(92 / logoImg.width, 92 / logoImg.height);
+    ctx.drawImage(logoImg, 36, 30, logoImg.width * r, logoImg.height * r);
+  }
+
+  // Auto-Fit Premium Typography
+  const l1 = document.getElementById('line1').value || 'SUSPENDED ACCOUNT';
+  const l2 = document.getElementById('line2').value || 'RECOVERED';
+  const l3 = document.getElementById('line3').value || 'Cyber Security • Khannex IT';
+
+  ctx.textAlign = 'center';
+  const s1 = fitText(l1, 920, 70, 800, font);
+  ctx.fillStyle = cur.c1;
+  ctx.font = `800 ${s1}px "${font}","Hind Siliguri",sans-serif`;
+  ctx.fillText(l1, W / 2, 122);
+
+  const s2 = fitText(l2, 880, 92, 900, font);
+  ctx.font = `900 ${s2}px "${font}","Hind Siliguri",sans-serif`;
+  if (document.getElementById('premMode').value === 'foil') {
+    const fg = ctx.createLinearGradient(0, 145, 0, 225);
+    fg.addColorStop(0, '#fef08a');
+    fg.addColorStop(0.5, '#f59e0b');
+    fg.addColorStop(1, '#fde047');
+    ctx.fillStyle = fg;
+  } else {
+    ctx.fillStyle = cur.c2;
+  }
+  ctx.save();
+  ctx.shadowColor = cur.light ? 'rgba(15,23,42,0.16)' : 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+  ctx.fillText(l2, W / 2, 214);
+  ctx.restore();
+
+  // Clean Cyber Pill Subtitle
+  const s3 = fitText(l3, 760, 28, 700, 'Plus Jakarta Sans');
+  ctx.font = `700 ${s3}px "Plus Jakarta Sans","Hind Siliguri",sans-serif`;
+  const tw = ctx.measureText(l3).width + 44;
+  ctx.fillStyle = alpha(cur.glow, cur.light ? 0.14 : 0.25);
+  ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2, 238, tw, 44, 22); ctx.fill();
+  ctx.strokeStyle = alpha(cur.glow, 0.45); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = cur.c1;
+  ctx.fillText(l3, W / 2, 269);
+
+  // Dynamic Phone Layout Shapes
+  const lA = +document.getElementById('lAng').value;
+  const rA = +document.getElementById('rAng').value;
+  const lZ = +document.getElementById('lZ').value;
+  const rZ = +document.getElementById('rZ').value;
+  const lB = document.getElementById('lBadge').value;
+  const rB = document.getElementById('rBadge').value;
+
+  if (curLayout === 'side') {
+    drawPhone(315, 685, 360, 645, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(765, 685, 360, 645, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'step') {
+    drawPhone(315, 640, 345, 610, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(765, 725, 345, 610, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'tilt') {
+    drawPhone(305, 695, 350, 625, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(775, 695, 350, 625, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'arc') {
+    drawPhone(285, 715, 340, 600, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(795, 715, 340, 600, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'stack') {
+    drawPhone(405, 675, 355, 635, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(685, 705, 375, 660, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'vertical') {
+    drawPhone(540, 495, 580, 330, 0, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(540, 865, 580, 330, 0, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'fan') {
+    drawPhone(295, 705, 335, 595, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(785, 705, 335, 595, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'diagonal') {
+    drawPhone(320, 615, 335, 585, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(760, 755, 335, 585, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'staggered') {
+    drawPhone(315, 745, 340, 600, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(765, 625, 340, 600, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'overlapLeft') {
+    drawPhone(695, 700, 345, 615, rA, rightImg, 'AFTER', rZ, rB);
+    drawPhone(410, 675, 370, 650, lA, leftImg, 'BEFORE', lZ, lB);
+  } else if (curLayout === 'overlapRight') {
+    drawPhone(385, 700, 345, 615, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(670, 675, 370, 650, rA, rightImg, 'AFTER', rZ, rB);
+  } else if (curLayout === 'spotlight') {
+    drawPhone(310, 710, 315, 560, lA, leftImg, 'BEFORE', lZ, lB);
+    drawPhone(730, 675, 390, 675, rA, rightImg, 'AFTER', rZ, rB);
+  }
+
+  drawArrowConnector(curLayout);
+
+  const premMode = document.getElementById('premMode').value;
+  if (premMode === 'agency' || premMode === 'foil') {
+    // Subtle edge vignette for depth
+    const vig = ctx.createRadialGradient(W / 2, H / 2, 340, W / 2, H / 2, 760);
+    vig.addColorStop(0, 'transparent');
+    vig.addColorStop(1, cur.light ? 'rgba(15,23,42,0.16)' : 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Verified Shield Seal (Bottom-Left subtle)
+    ctx.save();
+    ctx.fillStyle = alpha(cur.glow, cur.light ? 0.14 : 0.22);
+    ctx.beginPath(); ctx.roundRect(48, H - 88, 22, 22, 6); ctx.fill();
+    ctx.strokeStyle = cur.light ? '#0f172a' : '#facc15';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(54, H - 77); ctx.lineTo(59, H - 72); ctx.lineTo(66, H - 83); ctx.stroke();
+
+    const ft = (document.getElementById('footerTxt').value || '').trim();
+    if (ft) {
+      ctx.fillStyle = cur.light ? 'rgba(15,23,42,0.78)' : 'rgba(248,250,252,0.82)';
+      ctx.font = '700 18px "Plus Jakarta Sans","Hind Siliguri",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(ft, 80, H - 71);
+    }
+    ctx.restore();
+  }
+}
+
+function renderCats() {
+  const el = document.getElementById('cats'); el.innerHTML = '';
+  cats.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cat' + (cat === curCat ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { curCat = cat; curPage = 0; renderCats(); renderThemes(); renderArrowButtons(); };
+    el.appendChild(b);
+  });
+}
+
+function renderThemes() {
+  const el = document.getElementById('themes');
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const rangeSel = document.getElementById('themeRange');
+  const countEl = document.getElementById('themeCount');
+
+  const filtered = themes.filter(t =>
+    (curCat === 'All' || t.cat === curCat) &&
+    (!q || String(t.id).includes(q) || (t.name && t.name.toLowerCase().includes(q)) || t.cat.toLowerCase().includes(q) || t.pat.includes(q))
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (curPage >= totalPages) curPage = totalPages - 1;
+  if (curPage < 0) curPage = 0;
+
+  if (rangeSel) {
+    rangeSel.innerHTML = '';
+    for (let p = 0; p < totalPages; p++) {
+      const start = p * PAGE_SIZE + 1;
+      const end = Math.min(filtered.length, (p + 1) * PAGE_SIZE);
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = `${start}–${end}`;
+      if (p === curPage) opt.selected = true;
+      rangeSel.appendChild(opt);
+    }
+  }
+
+  const startIdx = curPage * PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+  if (countEl) {
+    countEl.textContent = `মোট ${filtered.length} থিম (${startIdx + 1}–${startIdx + pageItems.length})`;
+  }
+  const pageInfo = document.getElementById('pageInfo');
+  if (pageInfo) {
+    pageInfo.textContent = `পেজ ${curPage + 1} / ${totalPages} • ${startIdx + 1}–${startIdx + pageItems.length}`;
+  }
+  const prevB = document.getElementById('prevPageBottom');
+  const nextB = document.getElementById('nextPageBottom');
+  if (prevB) prevB.disabled = curPage <= 0;
+  if (nextB) nextB.disabled = curPage >= totalPages - 1;
+
+  el.innerHTML = '';
+  pageItems.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tbtn' + (t.id === cur.id ? ' active' : '');
+    b.innerHTML = `<div class="sw" style="background:linear-gradient(135deg,${t.bg1},${t.glow},${t.bg2})"></div><div class="t-title">#${t.id} ${t.cat}</div><div class="t-sub">${t.pat}${t.showFb ? ' • FB' : ''}</div>`;
+    b.onclick = () => {
+      cur = t;
+      applyThemeDefaults(t);
+      document.getElementById('meta').textContent = `থিম #${t.id} • ${t.cat} • ${t.defaultFrame} • ${t.pat}${t.showFb ? ' • FB লোগো' : ''}`;
+      renderThemes();
+      draw();
+    };
+    el.appendChild(b);
+  });
+}
+
+function bindFile(id, setter) {
+  document.getElementById(id).onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => { setter(img); draw(); };
+    img.src = URL.createObjectURL(f);
+  };
+}
+bindFile('leftIn', i => leftImg = i);
+bindFile('rightIn', i => rightImg = i);
+bindFile('logoIn', i => logoImg = i);
+bindFile('bgIn', i => bgImg = i);
+
+['line1','line2','line3','font','phoneFrame','frameColor','frameRadius','lZ','rZ','lAng','rAng','lBadge','rBadge','search','premMode','footerTxt','arrowStyle','arrowColor']
+  .forEach(id => document.getElementById(id).addEventListener('input', () => { if (id === 'arrowStyle') renderArrowButtons(); draw(); }));
+
+document.getElementById('preEn').onclick = () => {
+  line1.value = 'SUSPENDED ACCOUNT'; line2.value = 'RECOVERED'; line3.value = 'Cyber Security • Khannex IT';
+  lBadge.value = '⚠️ SUSPENDED'; rBadge.value = '✅ RECOVERED'; draw();
+};
+document.getElementById('preBn').onclick = () => {
+  line1.value = 'অ্যাকাউন্ট রিকভারি'; line2.value = 'সফল হয়েছে'; line3.value = 'সাইবার নিরাপত্তা • Khannex IT';
+  lBadge.value = '❌ লকড'; rBadge.value = '✅ সচল'; draw();
+};
+document.getElementById('swapBtn').onclick = () => { [leftImg, rightImg] = [rightImg, leftImg]; draw(); };
+function applyThemeDefaults(t) {
+  const frameSel = document.getElementById('phoneFrame');
+  if (t.defaultFrame && frameSel) frameSel.value = t.defaultFrame;
+  if (t.defaultLayout) {
+    curLayout = t.defaultLayout;
+    document.querySelectorAll('.lay-btn').forEach(x => x.classList.toggle('active', x.dataset.lay === curLayout));
+  }
+}
+
+function applyRandomTheme(pool, label) {
+  if (!pool.length) return;
+  cur = pool[Math.floor(Math.random() * pool.length)];
+  applyThemeDefaults(cur);
+  document.getElementById('meta').textContent = `থিম #${cur.id} • ${cur.cat} (${label}) • ${cur.defaultFrame} • ${cur.pat}${cur.showFb ? ' • FB লোগো' : ''}`;
+  renderThemes(); draw();
+}
+
+document.getElementById('randLightBtn').onclick = () => {
+  const lightThemes = themes.filter(t => t.light && t.cat !== 'Gold');
+  applyRandomTheme(lightThemes, 'হালকা');
+};
+
+document.getElementById('randPremBtn').onclick = () => {
+  const premThemes = themes.filter(t => t.cat === 'Dark Cyber' || t.cat === 'Gold');
+  applyRandomTheme(premThemes, 'প্রিমিয়াম');
+};
+
+document.getElementById('randAllBtn').onclick = () => {
+  applyRandomTheme(themes, 'সব ধরন');
+};
+document.getElementById('togglePrev').onclick = () => document.querySelector('.stage').classList.toggle('expanded');
+document.getElementById('dlBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.download = `khannex-it-recovery-studio-theme-${cur.id}.png`;
+  a.href = c.toDataURL('image/png', 1);
+  a.click();
+};
+
+
+document.getElementById('prevPage').onclick = () => { curPage = Math.max(0, curPage - 1); renderThemes(); };
+document.getElementById('nextPage').onclick = () => { curPage = curPage + 1; renderThemes(); };
+document.getElementById('prevPageBottom').onclick = () => { curPage = Math.max(0, curPage - 1); renderThemes(); document.getElementById('themes').scrollTop = 0; };
+document.getElementById('nextPageBottom').onclick = () => { curPage = curPage + 1; renderThemes(); document.getElementById('themes').scrollTop = 0; };
+
+document.getElementById('themeRange').onchange = e => { curPage = parseInt(e.target.value, 10) || 0; renderThemes(); };
+document.getElementById('search').addEventListener('input', () => { curPage = 0; });
+
+renderCats(); renderThemes(); renderArrowButtons();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+else draw();
+</script>
+
+<script>
+(function() {
+  const ACCESS_CONFIG = {
+    secretCode: "KCO007",
+    whatsappNumber: "60168699443", // +60 16-869 9443
+    sessionKey: "khannex_studio_unlocked_v1"
+  };
+
+  const gate = document.getElementById("accessGate");
+  const closeGateBtn = document.getElementById("closeGateBtn");
+  const input = document.getElementById("secretCodeInput");
+  const btn = document.getElementById("unlockBtn");
+  const err = document.getElementById("gateError");
+  const waLink = document.getElementById("waRequestLink");
+  const openCodeModalBtn = document.getElementById("openCodeModalBtn");
+  const shield = document.getElementById("captureShield");
+  const shieldCodeBtn = document.getElementById("shieldCodeBtn");
+
+  if (waLink && ACCESS_CONFIG.whatsappNumber) {
+    const cleanNum = ACCESS_CONFIG.whatsappNumber.replace(/[^0-9]/g, "");
+    const msg = encodeURIComponent("আসসালামু আলাইকুম, KhanNex IT premium editing studio ব্যবহারের জন্য আমাকে সিক্রেট কোড দিন।");
+    waLink.href = `https://wa.me/${cleanNum}?text=${msg}`;
+  }
+
+  function isUnlocked() {
+    return sessionStorage.getItem(ACCESS_CONFIG.sessionKey) === "true";
+  }
+
+  function unlockStudio() {
+    if (gate) gate.style.display = "none";
+    if (shield) shield.classList.remove("active");
+    document.body.classList.remove("studio-locked", "guest-preview");
+  }
+
+  function promptSecretCode(reasonText) {
+    if (isUnlocked()) return true;
+    if (reasonText) {
+      document.getElementById("gateTitle").textContent = "সিক্রেট কোড লিখুন";
+      document.getElementById("gateDesc").textContent = reasonText;
+    }
+    if (gate) gate.style.display = "flex";
+    if (input) { input.value = ""; setTimeout(() => input.focus(), 60); }
+    return false;
+  }
+
+  function hideGateOnly() {
+    if (gate) gate.style.display = "none";
+    if (err) err.textContent = "";
+  }
+
+  if (isUnlocked()) {
+    unlockStudio();
+  } else {
+    document.body.classList.add("guest-preview");
+  }
+
+  function verifyCode() {
+    const entered = (input.value || "").trim();
+    if (!entered) {
+      err.textContent = "আগে সিক্রেট কোড লিখুন।";
+      return;
+    }
+    if (entered === ACCESS_CONFIG.secretCode) {
+      sessionStorage.setItem(ACCESS_CONFIG.sessionKey, "true");
+      err.textContent = "";
+      unlockStudio();
+    } else {
+      err.textContent = "ভুল কোড! WhatsApp-এ মেসেজ দিয়ে সঠিক কোড নিন।";
+    }
+  }
+
+  btn.addEventListener("click", verifyCode);
+  input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") verifyCode();
+  });
+  if (closeGateBtn) closeGateBtn.addEventListener("click", hideGateOnly);
+  if (openCodeModalBtn) {
+    openCodeModalBtn.addEventListener("click", () => {
+      promptSecretCode("স্টুডিও ব্যবহার, ডাউনলোড বা স্ক্রিনশট নিতে সিক্রেট কোড লিখুন।");
+    });
+  }
+  if (shieldCodeBtn) {
+    shieldCodeBtn.addEventListener("click", () => {
+      if (shield) shield.classList.remove("active");
+      promptSecretCode("স্ক্রিনশট বা ক্যাপচার করতে হলে সিক্রেট কোড লিখুন।");
+    });
+  }
+
+  // Intercept HD PNG download in capture phase so guests cannot download
+  const dlBtn = document.getElementById("dlBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", function(e) {
+      if (!isUnlocked()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        promptSecretCode("HD PNG ডাউনলোড করতে হলে সিক্রেট কোড লিখুন।");
+      }
+    }, true);
+  }
+
+  // Intercept interactive controls / editing for guests
+  document.addEventListener("click", function(e) {
+    if (isUnlocked()) return;
+    if (e.target.closest("#accessGate") || e.target.closest("#guestBanner") || e.target.closest("#captureShield")) return;
+    const interactive = e.target.closest("button, input, select, .tbtn, .cat, .lay-btn, .arr-btn, .tab-btn");
+    if (interactive) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      promptSecretCode("এই অপশনটি ব্যবহার করতে হলে সিক্রেট কোড লিখুন।");
+    }
+  }, true);
+
+  // Block right-click & screenshot/save shortcuts for guests
+  document.addEventListener("contextmenu", function(e) {
+    if (!isUnlocked()) {
+      e.preventDefault();
+      promptSecretCode("রাইট-ক্লিক বা সেভ করতে হলে সিক্রেট কোড লিখুন।");
+    }
+  }, true);
+
+  document.addEventListener("keydown", function(e) {
+    if (isUnlocked()) return;
+    const k = (e.key || "").toLowerCase();
+    const isShot = (e.key === "PrintScreen") ||
+      (e.metaKey && e.shiftKey && (k === "3" || k === "4" || k === "5" || k === "s")) ||
+      ((e.ctrlKey || e.metaKey) && (k === "s" || k === "p" || k === "u"));
+    if (isShot) {
+      e.preventDefault();
+      if (shield) shield.classList.add("active");
+      promptSecretCode("স্ক্রিনশট বা সেভ করতে হলে সিক্রেট কোড লিখুন।");
+    }
+  }, true);
+
+  // Brief shield on tab switch / app switcher (best-effort web protection)
+  document.addEventListener("visibilitychange", function() {
+    if (!isUnlocked() && document.hidden && shield) {
+      shield.classList.add("active");
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
